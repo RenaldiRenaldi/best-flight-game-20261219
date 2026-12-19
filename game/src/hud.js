@@ -246,7 +246,11 @@ export function drawDecisionBanner(ctx, g) {
   ctx.strokeStyle = GREEN;
   ctx.strokeRect(DIVERT_BTN.x, DIVERT_BTN.y, DIVERT_BTN.w, DIVERT_BTN.h);
   text(ctx, 'DIVERT', DIVERT_BTN.x + DIVERT_BTN.w / 2, DIVERT_BTN.y + 37, 27, '#ffffff', 'center');
-  text(ctx, '×2 score · ash damage ticks', PUSH_BTN.x + PUSH_BTN.w / 2, PUSH_BTN.y + 78, 14.5, '#ffe2c8', 'center');
+  // Dark pills behind the sub-labels: white cloud/terrain must never swallow them.
+  ctx.fillStyle = 'rgba(10,8,6,0.78)';
+  ctx.fillRect(PUSH_BTN.x - 24, PUSH_BTN.y + 60, PUSH_BTN.w + 48, 26);
+  ctx.fillRect(DIVERT_BTN.x - 24, DIVERT_BTN.y + 60, DIVERT_BTN.w + 48, 26);
+  text(ctx, '×2 · ash damage ticks', PUSH_BTN.x + PUSH_BTN.w / 2, PUSH_BTN.y + 78, 14.5, '#ffe2c8', 'center');
   text(ctx, 'safe carrier landing', DIVERT_BTN.x + DIVERT_BTN.w / 2, DIVERT_BTN.y + 78, 14.5, '#d9ffe4', 'center');
 }
 export { text as hudText };

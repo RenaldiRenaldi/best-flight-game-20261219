@@ -23,16 +23,17 @@ export function applyShot(g, shot) {
       { id: 904, x: -0.85, y: -0.1, dist: 620, hp: 1, vx: 0, vy: 0, shootT: 9, wob: 4, dead: false },
     ];
     g.jet.lockId = 901; g.jet.lockT = 1;
-    // missile already away, contrail curving from the right wing to the lock
+    // Missile caught mid-flight (body visible, not buried in the drone),
+    // contrail curving from the right wing up toward the red lock.
     const trail = [];
     for (let i = 0; i <= 22; i++) {
       const t = i / 22;
       trail.push({
-        x: 830 + (852 - 830) * t + Math.sin(t * 3.1) * 46 * (1 - t),
-        y: 618 + (262 - 618) * t * t - Math.sin(t * 2.4) * 30,
+        x: 838 + (806 - 838) * t + Math.sin(t * 3.1) * 52 * (1 - t),
+        y: 622 + (348 - 622) * t * t - Math.sin(t * 2.4) * 26,
       });
     }
-    g.missiles = [{ x: 852, y: 262, angle: -1.12, targetId: 901, trail, t: 0.8 }];
+    g.missiles = [{ x: 806, y: 348, angle: -1.28, targetId: 901, trail, t: 0.8 }];
     g.popups = [{ x: 352, y: 458, text: '+1200 DRONE DOWN', color: '#ffe9a3', t: 0 }];
     g.message = ''; g.messageT = 0;
     explode(g, 392, 330, false);
@@ -47,7 +48,7 @@ export function applyShot(g, shot) {
     g.ashX = 0.78;
     g.jet.speed = 168; g.jet.alt = 420; g.jet.hdg = 92; g.jet.throttle = 0.42;
     g.jet.msl = 4; g.jet.fuel = 46; g.jet.bank = 0.06;
-    g.landing = { dist: 0.62, offsetX: 0.08, glide: 0.04, targetSpeed: 165, t: 0 };
+    g.landing = { dist: 0.36, offsetX: 0.05, glide: 0.04, targetSpeed: 165, t: 0 };
     g.drones = [
       { id: 911, x: -0.6, y: -0.5, dist: 1100, hp: 1, vx: 0, vy: 0, shootT: 9, wob: 1, dead: false },
     ];
@@ -74,12 +75,12 @@ export function applyShot(g, shot) {
     g.jet = { x: 0, y: 0, bank: 0, pitch: 0, speed: 0, alt: 0, hdg: 90, throttle: 0, fuel: 60, msl: 10, gun: 400, lockT: 0, lockId: -1 };
   } else if (shot === 'end') {
     g.sortieIdx = 5;
-    g.score = 31480; g.kills = 43; g.veskar = 76; g.pushes = 4; g.diverts = 2;
+    g.score = 38640; g.kills = 43; g.veskar = 76; g.pushes = 4; g.diverts = 2;
     g.parts = { wing: 38, engine: 33, radar: 21 }; // DMG 31%
     g.refitsTaken = ['msl', 'armour', 'tank', 'radar', 'crew'];
     g.history = SORTIES.map((s, i) => ({
       sortie: s.n,
-      score: [4200, 6100, 5200, 6800, 4400, 4780][i],
+      score: [5400, 7200, 6100, 8100, 5600, 6240][i],
       kills: [5, 7, 6, 9, 8, 8][i],
       landing: ['A', 'S', 'B', 'A', 'B', 'S'][i],
       decision: i === 2 || i === 4 ? 'divert' : 'push',

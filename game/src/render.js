@@ -116,7 +116,7 @@ export function drawCockpit(ctx, g, landing) {
   if (landing && g.landing) {
     const L = g.landing;
     drawCarrier(ctx, W / 2 + L.offsetX * 300, 470, 0.55 + (1 - L.dist) * 0.75);
-    drawPapi(ctx, W / 2 + 250, 392, L.glide);
+    drawPapi(ctx, W / 2 + 185, 392, L.glide);
   } else {
     drawCarrier(ctx, W / 2 + 60, 452, 0.5);
     drawPapi(ctx, W / 2 + 250, 392, 0.05);

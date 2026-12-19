@@ -182,22 +182,25 @@ export function drawAshWall(ctx, g, horizon) {
   const density = 0.55 + (1.3 - close) * 0.55;
   // solid body right of the billowing edge
   const body = ctx.createLinearGradient(edgeX - 120, 0, W, 0);
-  body.addColorStop(0, 'rgba(38,34,32,0)');
-  body.addColorStop(0.35, `rgba(34,30,29,${density})`);
-  body.addColorStop(1, 'rgba(16,14,14,0.97)');
+  body.addColorStop(0, 'rgba(24,24,27,0)');
+  body.addColorStop(0.3, `rgba(22,22,25,${Math.min(0.96, density + 0.18)})`);
+  body.addColorStop(1, 'rgba(8,8,10,0.99)');
   ctx.fillStyle = body;
   ctx.fillRect(edgeX - 140, 0, W - edgeX + 140, H);
   // billowing puffs along the edge, orange-lit rims facing the sun
   for (const p of ASH_PUFFS) {
     const px = edgeX + (p.x - 0.25) * 460;
     const py = p.y * (H + 120) - 60 + Math.sin(g.time * 0.35 + p.x * 9) * 8;
-    const tone = 26 + p.tone * 34;
-    const puff = ctx.createRadialGradient(px - p.r * 0.35, py - p.r * 0.3, 4, px, py, p.r);
-    puff.addColorStop(0, `rgba(${tone + 58},${tone + 34},${tone + 18},${0.5 * density + 0.25})`);
-    puff.addColorStop(0.55, `rgba(${tone},${tone - 3},${tone - 5},${0.62 * density + 0.3})`);
-    puff.addColorStop(1, 'rgba(20,18,18,0)');
+    // Cold grey ash (not brown bubbles): small puffs, dark core, thin warm rim
+    // only on the sun-facing edge so the wall reads as one swallowing front.
+    const tone = 18 + p.tone * 26;
+    const pr = p.r * 0.68;
+    const puff = ctx.createRadialGradient(px - pr * 0.4, py - pr * 0.32, 4, px, py, pr);
+    puff.addColorStop(0, `rgba(${tone + 34},${tone + 30},${tone + 28},${0.5 * density + 0.3})`);
+    puff.addColorStop(0.55, `rgba(${tone},${tone},${tone + 3},${0.72 * density + 0.3})`);
+    puff.addColorStop(1, 'rgba(10,10,12,0)');
     ctx.fillStyle = puff;
-    ctx.beginPath(); ctx.arc(px, py, p.r, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.arc(px, py, pr, 0, 6.29); ctx.fill();
   }
   // ember flecks inside the wall (precomputed positions)
   ctx.fillStyle = 'rgba(255,140,60,0.85)';

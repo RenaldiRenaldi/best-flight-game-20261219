@@ -82,13 +82,14 @@ export function drawMissiles(ctx, g) {
     ctx.lineCap = 'round';
     for (let i = 1; i < m.trail.length; i++) {
       const a = m.trail[i - 1], b = m.trail[i];
-      ctx.strokeStyle = `rgba(245,248,250,${0.12 + (i / m.trail.length) * 0.75})`;
-      ctx.lineWidth = 2 + (i / m.trail.length) * 9;
+      ctx.strokeStyle = `rgba(245,248,250,${0.16 + (i / m.trail.length) * 0.8})`;
+      ctx.lineWidth = 3 + (i / m.trail.length) * 13;
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     }
     ctx.save();
     ctx.translate(m.x, m.y);
     ctx.rotate(m.angle);
+    ctx.scale(1.65, 1.65); // missile body must read at thumbnail size, not just its trail
     const flame = ctx.createLinearGradient(-26, 0, 4, 0);
     flame.addColorStop(0, 'rgba(255,90,20,0)');
     flame.addColorStop(1, 'rgba(255,190,80,0.98)');

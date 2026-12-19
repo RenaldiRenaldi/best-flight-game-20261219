@@ -6,7 +6,9 @@ export function drawJet(ctx, cx, cy, scale, bank, throttle, time, parts) {
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(bank * 0.5);
-  ctx.scale(scale, scale);
+  // Chase-camera foreshortening: compress the airframe vertically so the jet
+  // reads as seen from behind-below, not as a flat top-down plan view.
+  ctx.scale(scale, scale * 0.74);
   const wingDroop = parts && parts.wing > 55 ? 14 : 0;
 
   // afterburner glow behind everything
