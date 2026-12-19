@@ -4,7 +4,7 @@ import { FIRE_BTN, THROTTLE, PUSH_BTN, DIVERT_BTN } from './hud.js';
 
 export function attachInput(canvas, actions) {
   const held = new Set();
-  const mouse = { x: W / 2, y: H / 2, down: false, seen: false };
+  const mouse = { x: W / 2, y: H / 2, down: false, seen: false, t: 0 };
 
   window.addEventListener('keydown', (e) => {
     const k = e.key.toLowerCase();
@@ -27,14 +27,14 @@ export function attachInput(canvas, actions) {
   }
   canvas.addEventListener('pointermove', (e) => {
     const p = toGame(e);
-    mouse.x = p.x; mouse.y = p.y; mouse.seen = true;
+    mouse.x = p.x; mouse.y = p.y; mouse.seen = true; mouse.t = performance.now();
     if (mouse.down && Math.abs(p.x - THROTTLE.x) < 46 && p.y > THROTTLE.y - 30 && p.y < THROTTLE.y + THROTTLE.h + 30) {
       actions.throttle(1 - (p.y - THROTTLE.y) / THROTTLE.h);
     }
   });
   canvas.addEventListener('pointerdown', (e) => {
     const p = toGame(e);
-    mouse.x = p.x; mouse.y = p.y; mouse.down = true; mouse.seen = true;
+    mouse.x = p.x; mouse.y = p.y; mouse.down = true; mouse.seen = true; mouse.t = performance.now();
     actions.click(p.x, p.y);
   });
   window.addEventListener('pointerup', () => { mouse.down = false; });

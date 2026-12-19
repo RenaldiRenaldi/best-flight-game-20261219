@@ -17,7 +17,7 @@ export function newCareer(seed = 7) {
     history: [], // {sortie, score, kills, landing, decision}
     // flight state, reset each sortie
     jet: null, drones: [], missiles: [], tracers: [], particles: [], popups: [],
-    decision: 'none', // none | offered | push | divert
+    decision: 'none', decisionT: 0, // none | offered | push | divert | clear
     landing: null, outcome: null,
     message: '', messageT: 0,
     offers: [],
@@ -33,7 +33,7 @@ export function damagePct(g) {
 export function startSortie(g) {
   const s = SORTIES[g.sortieIdx];
   g.screen = 'fly';
-  g.decision = 'none';
+  g.decision = 'none'; g.decisionT = 0;
   g.jet = {
     x: 0, y: 0, bank: 0, pitch: 0,
     speed: 642, alt: 2080, hdg: 47, throttle: 0.78,
@@ -49,8 +49,12 @@ export function startSortie(g) {
 }
 
 export function spawnDrone(g) {
-  const s = SORTIES[g.sortieIdx];
-  if (g.spawned >= s.drones + (g.decision === 'push' ? 3 : 0)) return;
+  // Quota-aware waves (GLM-5.2 patch): leaked drones are replaced, so the
+  // quota is always achievable and the sky never sits empty; leaks still
+  // punish Veskar, so ignoring drones loses the chain instead of stalling.
+  const alive = g.drones.filter((d) => !d.dead).length;
+  const quota = SORTIES[g.sortieIdx].quota + (g.decision === 'push' ? 2 : 0);
+  if ((g.sortieKills || 0) + alive >= quota + 2) return;
   g.spawned++;
   const r = g.rng;
   g.drones.push({

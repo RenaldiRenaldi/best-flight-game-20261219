@@ -27,3 +27,15 @@ body {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Portrait phones: the 1280x800 HUD is unreadable letterboxed — ask to rotate. */
+@media (orientation: portrait) and (max-width: 600px) {
+  body::after {
+    content: "ROTATE DEVICE\A ASHLINE flies in landscape";
+    white-space: pre-line; text-align: center;
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(5, 8, 12, 0.92); color: #5dff8f;
+    font: bold 24px monospace; z-index: 9999; pointer-events: none;
+  }
+}

@@ -57,7 +57,8 @@ function fire() {
     audio.launch();
     say('Missile away.');
   } else if (j.gun > 0) {
-    j.gun -= 4; j.fireCd = 0.16;
+    if (target && j.lockT >= 1 && j.msl <= 0) { g.message = 'NO MISSILES — GUN ONLY'; g.messageT = 1.6; }
+    j.gun = Math.max(0, j.gun - 4); j.fireCd = 0.16;
     const cx = W / 2 + j.x * 40, cy = 360 - j.y * 30;
     for (const side of [-1, 1]) {
       g.tracers.push({
@@ -78,7 +79,7 @@ function fire() {
       }
     }
   } else {
-    g.message = 'NO MISSILES — GUN ONLY, OR DIVERT';
+    g.message = 'WEAPONS DRY — DIVERT TO THE CARRIER';
     g.messageT = 2;
   }
 }
@@ -115,6 +116,7 @@ function endCareer(outcome) {
 }
 
 function beginLanding() {
+  if (g.decision === 'offered' || g.decision === 'none') g.decision = 'clear';
   g.screen = 'landing';
   g.landing = {
     dist: 1, offsetX: (g.rng() * 2 - 1) * 0.55,
@@ -159,7 +161,7 @@ function trapLanding() {
 }
 
 function chooseDecision(push) {
-  if (g.decision !== 'offered') return;
+  if (g.decision !== 'offered' || g.screen !== 'fly' || g.paused) return;
   if (push) {
     g.decision = 'push'; g.pushes++;
     g.message = 'PUSHING THROUGH THE ASH — ×2 SCORE';
@@ -211,6 +213,7 @@ const input = attachInput(canvas, {
     }
     if (hitRect(x, y, { x: 1052, y: 16, w: 96, h: 36 })) { g.cockpit = !g.cockpit; return; }
     if (hitRect(x, y, { x: 1160, y: 16, w: 96, h: 36 })) { g.muted = !g.muted; audio.setMuted(g.muted); return; }
+    if (g.paused) return; // PUSH/DIVERT/refit/FIRE clicks must not bypass pause
     if (g.decision === 'offered') {
       if (hitRect(x, y, PUSH_BTN)) { chooseDecision(true); return; }
       if (hitRect(x, y, DIVERT_BTN)) { chooseDecision(false); return; }
@@ -235,7 +238,7 @@ function updateFly(dt) {
   g.sortieT += dt;
   const axis = input.axis();
   let steerX = axis.x, steerY = axis.y;
-  if (input.mouse.seen && axis.x === 0 && axis.y === 0 && !g.shotMode) {
+  if (input.mouse.seen && (performance.now() - input.mouse.t < 2500 || input.mouse.down) && axis.x === 0 && axis.y === 0 && !g.shotMode) {
     steerX = clamp((input.mouse.x - W / 2) / 340, -1, 1);
     steerY = clamp((input.mouse.y - 400) / 300, -1, 1);
     if (Math.abs(steerX) < 0.12) steerX = 0;
@@ -268,9 +271,17 @@ function updateFly(dt) {
   const closeRate = 0.011 + s.ash * 0.014;
   g.ashX = Math.max(g.decision === 'push' ? 0.42 : 0.58, g.ashX - dt * closeRate);
   if (g.decision === 'none' && (g.sortieKills >= Math.ceil(quota() * 0.45) || g.sortieT > 42)) {
-    g.decision = 'offered';
+    g.decision = 'offered'; g.decisionT = 0;
     audio.klaxon();
     say('Ash front closing. Push or divert? Y push, N divert.');
+  }
+  if (g.decision === 'offered') {
+    // Ignoring the ash front is not free: auto-divert after a 12s grace.
+    g.decisionT += dt;
+    const left = Math.ceil(12 - g.decisionT);
+    if (left <= 0) { chooseDecision(false); return; }
+    g.message = `ASH FRONT — AUTO-DIVERT IN ${left}s · Y PUSH / N DIVERT`;
+    g.messageT = 0.25;
   }
   if (g.decision === 'push') {
     // ash abrasion ticks, unless intake filters are fitted
@@ -391,7 +402,7 @@ function updateLanding(dt) {
   L.dist = Math.max(0, L.dist - dt * 0.075);
   const axis = input.axis();
   let steerX = axis.x, steerY = axis.y;
-  if (input.mouse.seen && axis.x === 0 && axis.y === 0 && !g.shotMode) {
+  if (input.mouse.seen && (performance.now() - input.mouse.t < 2500 || input.mouse.down) && axis.x === 0 && axis.y === 0 && !g.shotMode) {
     steerX = clamp((input.mouse.x - W / 2) / 380, -1, 1);
     steerY = clamp((input.mouse.y - 400) / 320, -1, 1);
   }
